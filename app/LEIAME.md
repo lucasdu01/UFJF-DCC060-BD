@@ -10,11 +10,11 @@ de texto no SQL.
 
 ## Telas
 
-| URL | Tela | O que faz | Requisitos (seção 2) |
-|---|---|---|---|
-| `/` | Início | Menu com as duas telas | – |
-| `/saidas/nova` | **Inserção**: registrar saída de lote | O usuário busca o produto pelo nome, escolhe o lote em uma lista (os vencidos aparecem marcados) e informa a quantidade, o motivo e o funcionário. Se o banco barrar a saída, a tela mostra a mensagem do gatilho ou da restrição. | RF04, RN01, RN08 |
-| `/caderneta` | **Consulta com parâmetro**: saldo da caderneta | O usuário digita parte do nome do cliente e vê os débitos, os pagamentos, o saldo devedor e se o saldo passou do limite (visão `vw_saldo_caderneta`). | RF06, RF08, RN06 |
+| URL            | Tela                                           | O que faz                                                                                                                                                                                                                          | Requisitos (seção 2) |
+|----------------|------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------|
+| `/`            | Início                                         | Menu com as duas telas                                                                                                                                                                                                             | –                    |
+| `/saidas/nova` | **Inserção**: registrar saída de lote          | O usuário busca o produto pelo nome, escolhe o lote em uma lista (os vencidos aparecem marcados) e informa a quantidade, o motivo e o funcionário. Se o banco barrar a saída, a tela mostra a mensagem do gatilho ou da restrição. | RF04, RN01, RN08     |
+| `/caderneta`   | **Consulta com parâmetro**: saldo da caderneta | O usuário digita parte do nome do cliente e vê os débitos, os pagamentos, o saldo devedor e se o saldo passou do limite (visão `vw_saldo_caderneta`).                                                                              | RF06, RF08, RN06     |
 
 As regras de negócio **não** são verificadas no Java. O protótipo só envia o `INSERT`, e quem
 aceita ou recusa a saída são os gatilhos e as restrições do banco (`06_triggers.sql` e `01_esquema.sql`).
@@ -26,18 +26,18 @@ aceita ou recusa a saída são os gatilhos e as restrições do banco (`06_trigg
 - Os programas `psql`, `createdb` e `dropdb` no PATH (`psql --version`)
 - Não é preciso instalar o Maven: o projeto traz o Maven Wrapper (`mvnw` / `mvnw.cmd`)
 
-| Sistema | Onde ficam `psql`, `createdb` e `dropdb` |
-|---|---|
-| macOS (Homebrew) | `/opt/homebrew/opt/postgresql@16/bin` (Intel: `/usr/local/opt/postgresql@16/bin`) |
-| Windows (instalador oficial) | `C:\Program Files\PostgreSQL\16\bin` |
-| Linux (apt/dnf) | `/usr/bin` (pacote `postgresql-client`) |
+| Sistema                      | Onde ficam `psql`, `createdb` e `dropdb`                                          |
+|------------------------------|-----------------------------------------------------------------------------------|
+| macOS (Homebrew)             | `/opt/homebrew/opt/postgresql@16/bin` (Intel: `/usr/local/opt/postgresql@16/bin`) |
+| Windows (instalador oficial) | `C:\Program Files\PostgreSQL\16\bin`                                              |
+| Linux (apt/dnf)              | `/usr/bin` (pacote `postgresql-client`)                                           |
 
 ## 1. Criar e carregar o banco
 
 Os comandos são executados **dentro** da pasta da entrega, onde ficam `sql/` e `app/`. Entre nela antes:
 
 ```bash
-cd grupo02
+cd grupo02_E6
 ```
 
 Se o `psql` responder `no matches found: sql/0*.sql`, o terminal está na pasta errada. Nesse caso,
@@ -108,15 +108,15 @@ mercearia=# \i sql/01_esquema.sql
 mercearia=# \i sql/02_carga.sql
 ```
 
-| Script | Precisa antes | O que faz | Altera dados? | A aplicação precisa? |
-|---|---|---|---|---|
-| `01_esquema.sql` | – | Apaga e recria as 17 tabelas | Sim: começa do zero | Sim |
-| `02_carga.sql` | 01 | Carrega os dados (233.884 saídas) | Sim | Sim |
-| `03_verificacao.sql` | 02 | 48 testes das restrições | Não (testes desfeitos) | Não |
-| `04_consultas.sql` | 02 | As 24 consultas da seção 6 | Não | Não |
-| `05_visoes.sql` | 02 | As 4 visões e as roles | Não | Sim (`vw_saldo_caderneta`) |
-| `06_triggers.sql` | 05 | Os 7 gatilhos e seus testes | Não (testes desfeitos) | Sim |
-| `07_indices.sql` | 02 | O índice e os experimentos | Não | Não, mas melhora a Q24 |
+| Script               | Precisa antes | O que faz                         | Altera dados?          | A aplicação precisa?       |
+|----------------------|---------------|-----------------------------------|------------------------|----------------------------|
+| `01_esquema.sql`     | –             | Apaga e recria as 17 tabelas      | Sim: começa do zero    | Sim                        |
+| `02_carga.sql`       | 01            | Carrega os dados (233.884 saídas) | Sim                    | Sim                        |
+| `03_verificacao.sql` | 02            | 48 testes das restrições          | Não (testes desfeitos) | Não                        |
+| `04_consultas.sql`   | 02            | As 24 consultas da seção 6        | Não                    | Não                        |
+| `05_visoes.sql`      | 02            | As 4 visões e as roles            | Não                    | Sim (`vw_saldo_caderneta`) |
+| `06_triggers.sql`    | 05            | Os 7 gatilhos e seus testes       | Não (testes desfeitos) | Sim                        |
+| `07_indices.sql`     | 02            | O índice e os experimentos        | Não                    | Não, mas melhora a Q24     |
 
 Todos podem ser executados de novo. Para voltar a base ao estado original, rode o 01 e depois
 o 02 (o 01 apaga as tabelas, e com elas as visões e os gatilhos), e então 05, 06 e 07.
@@ -182,18 +182,19 @@ Executing prepared SQL statement [SELECT ... FROM vw_saldo_caderneta WHERE clien
 Setting SQL statement parameter value: column index 1, parameter value [%ma%] ...
 ```
 
-As saídas barradas pelo banco também aparecem no console, como `ERROR`, com o lote, a quantidade, o motivo e a mensagem do banco.
+As saídas barradas pelo banco também aparecem no console, como `ERROR`, com o lote, a quantidade, o motivo e a mensagem
+do banco.
 
 ## 4. Roteiro de teste
 
 Em **Registrar saída**, busque `leite` e teste:
 
-| Lote escolhido | Quantidade | Motivo | Resultado esperado |
-|---|---|---|---|
-| um lote sem a marca VENCIDO | 1 | VENDA | Aceita. A mensagem mostra o saldo do lote antes e depois (gatilho de baixa `trg_saida_baixa_lote`). |
-| um lote marcado **VENCIDO** | 1 | VENDA | Barrada pelo gatilho `trg_saida_valida`: `RN08: lote ... está vencido; a saída só é permitida com motivo DESCARTE`. |
-| o mesmo lote vencido | 1 | DESCARTE | Aceita. |
-| um lote sem a marca VENCIDO | maior que o saldo | VENDA | Barrada pela restrição `ck_lote_saldo` (RN01): o saldo do lote não pode ficar negativo, e a saída inteira é desfeita. |
+| Lote escolhido              | Quantidade        | Motivo   | Resultado esperado                                                                                                    |
+|-----------------------------|-------------------|----------|-----------------------------------------------------------------------------------------------------------------------|
+| um lote sem a marca VENCIDO | 1                 | VENDA    | Aceita. A mensagem mostra o saldo do lote antes e depois (gatilho de baixa `trg_saida_baixa_lote`).                   |
+| um lote marcado **VENCIDO** | 1                 | VENDA    | Barrada pelo gatilho `trg_saida_valida`: `RN08: lote ... está vencido; a saída só é permitida com motivo DESCARTE`.   |
+| o mesmo lote vencido        | 1                 | DESCARTE | Aceita.                                                                                                               |
+| um lote sem a marca VENCIDO | maior que o saldo | VENDA    | Barrada pela restrição `ck_lote_saldo` (RN01): o saldo do lote não pode ficar negativo, e a saída inteira é desfeita. |
 
 Em **Caderneta**, busque `ma`. Os clientes com o saldo devedor acima do limite aparecem em vermelho.
 
@@ -225,6 +226,7 @@ O resultado volta como objetos de `models/` e é exibido pelo **template**.
 O que está abaixo não faz parte do escopo da E6. São ideias para o projeto continuar depois da disciplina.
 
 ### Interface
+
 - Aplicar um estilo visual (CSS próprio ou uma biblioteca leve, como Pico.css ou Bootstrap).
 - Criar um layout comum com fragmentos do Thymeleaf (`th:fragment`), para o menu não ficar repetido em cada tela.
 - Traduzir as mensagens do banco para um texto amigável ao usuário, mantendo o texto técnico só no log.
@@ -233,6 +235,7 @@ O que está abaixo não faz parte do escopo da E6. São ideias para o projeto co
 - Depois de gravar, redirecionar para a mesma tela (padrão Post/Redirect/Get), para que o F5 não reenvie a saída.
 
 ### Novas telas
+
 - Saída **FIADO**: criar o débito na caderneta e a saída na mesma transação (R13).
 - Lançar pagamento na caderneta (o gatilho da RN05 já existe no banco).
 - Registrar entrada de mercadoria e lotes (RF02, RN07, RN09).
@@ -241,16 +244,21 @@ O que está abaixo não faz parte do escopo da E6. São ideias para o projeto co
 - Cadastros de produtos, clientes e fornecedores.
 
 ### Arquitetura
-- Camada de serviço (`@Service`) com `@Transactional`, necessária quando uma operação tiver mais de um comando, como o fiado (débito + saída).
+
+- Camada de serviço (`@Service`) com `@Transactional`, necessária quando uma operação tiver mais de um comando, como o
+  fiado (débito + saída).
 - Validar a entrada no servidor (Bean Validation, com `@NotBlank` e `@Positive`) antes de chegar ao banco.
 - Tratar erros em um único lugar (`@ControllerAdvice`).
 
 ### Segurança
+
 - Login com Spring Security, ligando os perfis DONA e ATENDENTE às roles `r_dona` e `r_atendente` que as visões já usam.
 - Conectar com um usuário do banco de privilégios mínimos em vez do `postgres`.
 - Tirar a senha do repositório e usar variáveis de ambiente.
 
 ### Infraestrutura e qualidade
-- Versionar o esquema com migrações (Liquibase), para recriar o banco sem depender do psql. Para isso, os scripts precisam de uma versão sem os comandos do psql (`\echo`, `\set`) e sem os casos de teste.
+
+- Versionar o esquema com migrações (Liquibase), para recriar o banco sem depender do psql. Para isso, os scripts
+  precisam de uma versão sem os comandos do psql (`\echo`, `\set`) e sem os casos de teste.
 - Subir o PostgreSQL com Docker Compose.
 - Testes automatizados de integração com um banco real (Testcontainers).
