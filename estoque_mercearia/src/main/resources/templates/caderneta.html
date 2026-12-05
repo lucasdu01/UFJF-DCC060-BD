@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Saldo da caderneta</title>
+</head>
+<body>
+
+<h1>Saldo da caderneta</h1>
+
+<form method="get" th:action="@{/caderneta}">
+    <label>Nome do cliente:
+        <input name="nome" required th:value="${nome}" type="text">
+    </label>
+    <button type="submit">Buscar</button>
+</form>
+
+<div th:if="${resultados != null}">
+
+    <p th:if="${resultados.isEmpty()}">Nenhum cliente encontrado.</p>
+
+    <table border="1" cellpadding="6" th:unless="${resultados.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Cliente</th>
+            <th>Telefone</th>
+            <th>Limite</th>
+            <th>Débitos</th>
+            <th>Pagamentos</th>
+            <th>Saldo devedor</th>
+            <th>Situação</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${resultados}">
+            <td th:text="${s.cliente}">Nome</td>
+            <td th:text="${s.telefone}">Telefone</td>
+            <td th:text="|R$ ${#numbers.formatDecimal(s.limiteCredito, 1, 'POINT', 2, 'COMMA')}|">0</td>
+            <td th:text="|R$ ${#numbers.formatDecimal(s.totalDebitos, 1, 'POINT', 2, 'COMMA')}|">0</td>
+            <td th:text="|R$ ${#numbers.formatDecimal(s.totalPagamentos, 1, 'POINT', 2, 'COMMA')}|">0</td>
+            <td th:text="|R$ ${#numbers.formatDecimal(s.saldoDevedor, 1, 'POINT', 2, 'COMMA')}|">0</td>
+            <td th:style="${s.acimaDoLimite} ? 'color: red; font-weight: bold' : ''"
+                th:text="${s.acimaDoLimite} ? 'Acima do limite' : 'OK'">OK
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
