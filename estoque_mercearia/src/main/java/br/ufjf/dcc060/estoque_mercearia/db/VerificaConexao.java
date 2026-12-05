@@ -1,4 +1,4 @@
-package br.ufjf.dcc060.estoque_mercearia;
+package br.ufjf.dcc060.estoque_mercearia.db;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

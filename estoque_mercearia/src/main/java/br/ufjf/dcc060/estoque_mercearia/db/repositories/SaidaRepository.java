@@ -1,7 +1,7 @@
-package br.ufjf.dcc060.estoque_mercearia.repositories;
+package br.ufjf.dcc060.estoque_mercearia.db.repositories;
 
-import br.ufjf.dcc060.estoque_mercearia.domains.FuncionarioOpcao;
-import br.ufjf.dcc060.estoque_mercearia.domains.LoteDisponivel;
+import br.ufjf.dcc060.estoque_mercearia.models.FuncionarioOpcao;
+import br.ufjf.dcc060.estoque_mercearia.models.LoteDisponivel;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 

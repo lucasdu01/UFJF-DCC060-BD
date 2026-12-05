@@ -1,6 +1,6 @@
 package br.ufjf.dcc060.estoque_mercearia.controllers;
 
-import br.ufjf.dcc060.estoque_mercearia.repositories.SaidaRepository;
+import br.ufjf.dcc060.estoque_mercearia.db.repositories.SaidaRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
