@@ -3,6 +3,8 @@
 **DCC060 – Banco de Dados (UFJF, 2026.3) – Grupo 02**
 Gustavo Jorge Estevam Peregrino, Letícia Melgar Floro, Lucas Goncalves Rocha
 
+Repositório: https://github.com/lucasdu01/UFJF-DCC060-BD
+
 Aplicação web mínima, em Java com Spring Boot, que se comunica com o banco `mercearia`
 (PostgreSQL). O acesso ao banco usa SQL explícito com `JdbcTemplate`, sem ORM, e todas
 as consultas recebem os valores do usuário como parâmetros (`?`), nunca por concatenação
@@ -48,15 +50,18 @@ o banco criado pelo `createdb` fica vazio e a aplicação para com `relation "sa
 ```bash
 dropdb   -U postgres --if-exists mercearia
 createdb -U postgres mercearia
-for f in sql/0*.sql; do psql -U postgres -d mercearia -f "$f"; done
+for f in sql/0*.sql; do psql -U postgres -d mercearia -P pager=off -f "$f"; done
 ```
+
+O `-P pager=off` (usado em todos os sistemas) faz o psql mostrar os resultados longos direto na tela, sem abrir o
+paginador; sem ele, é preciso apertar `q` a cada consulta ou teste que não cabe na janela.
 
 ### Linux
 
 ```bash
 dropdb   -h localhost -U postgres --if-exists mercearia
 createdb -h localhost -U postgres mercearia
-for f in sql/0*.sql; do psql -h localhost -U postgres -d mercearia -f "$f"; done
+for f in sql/0*.sql; do psql -h localhost -U postgres -d mercearia -P pager=off -f "$f"; done
 ```
 
 O `-h localhost` conecta por TCP e pede a senha do usuário `postgres`. Sem ele, muitas
@@ -69,7 +74,7 @@ distribuições usam autenticação `peer`, que só aceita o usuário do sistema
 $env:PGCLIENTENCODING = "UTF8"
 dropdb   -U postgres --if-exists mercearia
 createdb -U postgres mercearia
-Get-ChildItem sql\0*.sql | Sort-Object Name | ForEach-Object { psql -U postgres -d mercearia -f $_.FullName }
+Get-ChildItem sql\0*.sql | Sort-Object Name | ForEach-Object { psql -U postgres -d mercearia -P pager=off -f $_.FullName }
 ```
 
 O `PGCLIENTENCODING` garante que os acentos dos scripts cheguem certos ao banco, já que o
@@ -79,7 +84,7 @@ console do Windows não usa UTF-8 por padrão. No Prompt de Comando (cmd), o equ
 set PGCLIENTENCODING=UTF8
 dropdb   -U postgres --if-exists mercearia
 createdb -U postgres mercearia
-for %f in (sql\0*.sql) do psql -U postgres -d mercearia -f "%f"
+for %f in (sql\0*.sql) do psql -U postgres -d mercearia -P pager=off -f "%f"
 ```
 
 ### Executar um script por vez
@@ -88,13 +93,13 @@ Use esta forma se o laço acima der erro no meio, ou se quiser rodar só um scri
 (por exemplo, ver de novo as consultas ou os testes dos gatilhos). Na pasta da entrega:
 
 ```bash
-psql -U postgres -d mercearia -f sql/01_esquema.sql
-psql -U postgres -d mercearia -f sql/02_carga.sql
-psql -U postgres -d mercearia -f sql/03_verificacao.sql
-psql -U postgres -d mercearia -f sql/04_consultas.sql
-psql -U postgres -d mercearia -f sql/05_visoes.sql
-psql -U postgres -d mercearia -f sql/06_triggers.sql
-psql -U postgres -d mercearia -f sql/07_indices.sql
+psql -U postgres -d mercearia -P pager=off -f sql/01_esquema.sql
+psql -U postgres -d mercearia -P pager=off -f sql/02_carga.sql
+psql -U postgres -d mercearia -P pager=off -f sql/03_verificacao.sql
+psql -U postgres -d mercearia -P pager=off -f sql/04_consultas.sql
+psql -U postgres -d mercearia -P pager=off -f sql/05_visoes.sql
+psql -U postgres -d mercearia -P pager=off -f sql/06_triggers.sql
+psql -U postgres -d mercearia -P pager=off -f sql/07_indices.sql
 ```
 
 No Linux, acrescente `-h localhost`. No Windows, use `sql\01_esquema.sql` e defina antes o
@@ -104,6 +109,7 @@ Também dá para rodar de dentro do psql, um de cada vez, com `\i`:
 
 ```text
 psql -U postgres -d mercearia
+mercearia=# \pset pager off
 mercearia=# \i sql/01_esquema.sql
 mercearia=# \i sql/02_carga.sql
 ```
