@@ -1,4 +1,4 @@
-package br.ufjf.dcc060.estoque_mercearia.repositorys;
+package br.ufjf.dcc060.estoque_mercearia.repositories;
 
 import br.ufjf.dcc060.estoque_mercearia.domains.SaldoCaderneta;
 import org.springframework.jdbc.core.JdbcTemplate;

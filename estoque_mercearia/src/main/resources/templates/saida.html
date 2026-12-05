@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registrar saída</title>
+</head>
+<body>
+
+<p><a th:href="@{/saidas/nova}">Registrar saída</a> | <a th:href="@{/caderneta}">Caderneta</a></p>
+
+<h1>Registrar saída de lote</h1>
+
+<p style="color: green; font-weight: bold" th:if="${sucesso}" th:text="${sucesso}">sucesso</p>
+<pre style="color: red" th:if="${erro}" th:text="${erro}">erro</pre>
+
+<h2>1. Buscar produto</h2>
+<form method="get" th:action="@{/saidas/nova}">
+    <label>Produto:
+        <input name="produto" required th:value="${produto}" type="text">
+    </label>
+    <button type="submit">Buscar lotes</button>
+</form>
+
+<div th:if="${lotes != null}">
+
+    <p th:if="${lotes.isEmpty()}">Nenhum lote com saldo para esse produto.</p>
+
+    <form method="post" th:action="@{/saidas}" th:unless="${lotes.isEmpty()}">
+        <h2>2. Dados da saída</h2>
+
+        <input name="produto" th:value="${produto}" type="hidden">
+
+        <p><label>Lote:
+            <select name="idLote" required>
+                <option th:each="l : ${lotes}"
+                        th:text="|${l.produto} — lote ${l.idLote} — validade ${l.dataValidade == null ? 'nenhuma' : #temporals.format(l.dataValidade, 'dd/MM/yyyy')} — saldo ${l.quantidadeAtual.stripTrailingZeros().toPlainString()}${l.vencido ? ' — VENCIDO' : ''}|"
+                        th:value="${l.idLote}">
+                    lote
+                </option>
+            </select>
+        </label></p>
+
+        <p><label>Quantidade:
+            <input name="quantidade" required step="any" type="number">
+        </label></p>
+
+        <p><label>Motivo:
+            <select name="motivo" required>
+                <option th:each="m : ${motivos}" th:text="${m}" th:value="${m}">motivo</option>
+            </select>
+        </label></p>
+
+        <p><label>Funcionário:
+            <select name="idFuncionario" required>
+                <option th:each="f : ${funcionarios}" th:text="${f.nome}" th:value="${f.id}">nome</option>
+            </select>
+        </label></p>
+
+        <button type="submit">Registrar saída</button>
+    </form>
+</div>
+
+</body>
+</html>
