@@ -23,17 +23,103 @@ aceita ou recusa a saída são os gatilhos e as restrições do banco (`06_trigg
 
 - Java 17 ou superior (`java -version`)
 - PostgreSQL 16, rodando em `localhost:5432`, com um usuário que possa criar bancos
-- Não é preciso instalar o Maven: o projeto traz o Maven Wrapper (`mvnw`)
+- Os programas `psql`, `createdb` e `dropdb` no PATH (`psql --version`)
+- Não é preciso instalar o Maven: o projeto traz o Maven Wrapper (`mvnw` / `mvnw.cmd`)
+
+| Sistema | Onde ficam `psql`, `createdb` e `dropdb` |
+|---|---|
+| macOS (Homebrew) | `/opt/homebrew/opt/postgresql@16/bin` (Intel: `/usr/local/opt/postgresql@16/bin`) |
+| Windows (instalador oficial) | `C:\Program Files\PostgreSQL\16\bin` |
+| Linux (apt/dnf) | `/usr/bin` (pacote `postgresql-client`) |
 
 ## 1. Criar e carregar o banco
 
-Na pasta raiz da entrega (`grupo02/`, onde ficam `sql/` e `app/`):
+Os comandos são executados **dentro** da pasta da entrega, onde ficam `sql/` e `app/`. Entre nela antes:
+
+```bash
+cd grupo02
+```
+
+Se o `psql` responder `no matches found: sql/0*.sql`, o terminal está na pasta errada. Nesse caso,
+o banco criado pelo `createdb` fica vazio e a aplicação para com `relation "saida" does not exist`.
+
+### macOS
 
 ```bash
 dropdb   -U postgres --if-exists mercearia
 createdb -U postgres mercearia
 for f in sql/0*.sql; do psql -U postgres -d mercearia -f "$f"; done
 ```
+
+### Linux
+
+```bash
+dropdb   -h localhost -U postgres --if-exists mercearia
+createdb -h localhost -U postgres mercearia
+for f in sql/0*.sql; do psql -h localhost -U postgres -d mercearia -f "$f"; done
+```
+
+O `-h localhost` conecta por TCP e pede a senha do usuário `postgres`. Sem ele, muitas
+distribuições usam autenticação `peer`, que só aceita o usuário do sistema de mesmo nome
+(nesse caso, rode os comandos com `sudo -u postgres`, sem o `-U postgres`).
+
+### Windows (PowerShell)
+
+```powershell
+$env:PGCLIENTENCODING = "UTF8"
+dropdb   -U postgres --if-exists mercearia
+createdb -U postgres mercearia
+Get-ChildItem sql\0*.sql | Sort-Object Name | ForEach-Object { psql -U postgres -d mercearia -f $_.FullName }
+```
+
+O `PGCLIENTENCODING` garante que os acentos dos scripts cheguem certos ao banco, já que o
+console do Windows não usa UTF-8 por padrão. No Prompt de Comando (cmd), o equivalente é:
+
+```bat
+set PGCLIENTENCODING=UTF8
+dropdb   -U postgres --if-exists mercearia
+createdb -U postgres mercearia
+for %f in (sql\0*.sql) do psql -U postgres -d mercearia -f "%f"
+```
+
+### Executar um script por vez
+
+Use esta forma se o laço acima der erro no meio, ou se quiser rodar só um script específico
+(por exemplo, ver de novo as consultas ou os testes dos gatilhos). Na pasta da entrega:
+
+```bash
+psql -U postgres -d mercearia -f sql/01_esquema.sql
+psql -U postgres -d mercearia -f sql/02_carga.sql
+psql -U postgres -d mercearia -f sql/03_verificacao.sql
+psql -U postgres -d mercearia -f sql/04_consultas.sql
+psql -U postgres -d mercearia -f sql/05_visoes.sql
+psql -U postgres -d mercearia -f sql/06_triggers.sql
+psql -U postgres -d mercearia -f sql/07_indices.sql
+```
+
+No Linux, acrescente `-h localhost`. No Windows, use `sql\01_esquema.sql` e defina antes o
+`PGCLIENTENCODING` como acima.
+
+Também dá para rodar de dentro do psql, um de cada vez, com `\i`:
+
+```text
+psql -U postgres -d mercearia
+mercearia=# \i sql/01_esquema.sql
+mercearia=# \i sql/02_carga.sql
+```
+
+| Script | Precisa antes | O que faz | Altera dados? | A aplicação precisa? |
+|---|---|---|---|---|
+| `01_esquema.sql` | – | Apaga e recria as 17 tabelas | Sim: começa do zero | Sim |
+| `02_carga.sql` | 01 | Carrega os dados (233.884 saídas) | Sim | Sim |
+| `03_verificacao.sql` | 02 | 48 testes das restrições | Não (testes desfeitos) | Não |
+| `04_consultas.sql` | 02 | As 24 consultas da seção 6 | Não | Não |
+| `05_visoes.sql` | 02 | As 4 visões e as roles | Não | Sim (`vw_saldo_caderneta`) |
+| `06_triggers.sql` | 05 | Os 7 gatilhos e seus testes | Não (testes desfeitos) | Sim |
+| `07_indices.sql` | 02 | O índice e os experimentos | Não | Não, mas melhora a Q24 |
+
+Todos podem ser executados de novo. Para voltar a base ao estado original, rode o 01 e depois
+o 02 (o 01 apaga as tabelas, e com elas as visões e os gatilhos), e então 05, 06 e 07.
 
 Os scripts precisam rodar **com o `psql`**, nessa ordem: 01 esquema, 02 carga, 03 verificação,
 04 consultas, 05 visões, 06 gatilhos, 07 índices. Eles usam comandos do cliente psql, como `\echo`,
@@ -57,10 +143,27 @@ Ajuste o usuário e a senha se forem diferentes na sua máquina.
 
 ## 3. Executar
 
+A partir da pasta raiz da entrega:
+
+### macOS e Linux
+
 ```bash
 cd app
-./mvnw spring-boot:run          # no Windows: mvnw.cmd spring-boot:run
+chmod +x mvnw
+./mvnw spring-boot:run
 ```
+
+O `chmod` só é necessário na primeira vez, caso o zip não tenha preservado a permissão de execução.
+
+### Windows (PowerShell ou cmd)
+
+```powershell
+cd app
+.\mvnw.cmd spring-boot:run
+```
+
+Se o Maven Wrapper reclamar do Java, confira se a variável `JAVA_HOME` aponta para um JDK 17
+ou superior.
 
 A primeira execução baixa as dependências e pode levar alguns minutos. Quando a aplicação
 sobe, o console mostra:
