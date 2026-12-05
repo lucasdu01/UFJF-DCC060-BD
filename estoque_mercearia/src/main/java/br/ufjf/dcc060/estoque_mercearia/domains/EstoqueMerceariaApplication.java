@@ -1,4 +1,4 @@
-package br.ufjf.dcc060.estoque_mercearia;
+package br.ufjf.dcc060.estoque_mercearia.domains;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

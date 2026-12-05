@@ -1,4 +1,4 @@
-package br.ufjf.dcc060.estoque_mercearia;
+package br.ufjf.dcc060.estoque_mercearia.domains;
 
 import java.math.BigDecimal;
 
